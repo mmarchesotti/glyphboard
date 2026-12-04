@@ -88,6 +88,8 @@ class ClipboardPanel(
         list.removeAllViews()
         val items = history.items()
         empty.text = when {
+            !context.getSystemService(android.os.UserManager::class.java).isUserUnlocked ->
+                "Unlock your phone once to use clipboard history."
             !actions.historyEnabled() -> "Clipboard history is off. Turn it on in keyboard settings."
             else -> "Nothing copied yet. Text you copy in any app appears here for an hour; pin a clip to keep it."
         }

@@ -4,6 +4,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import io.github.mmarchesotti.glyphboard.isUserUnlocked
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -16,7 +17,7 @@ class Clip(val text: String, val time: Long, var pinned: Boolean)
  * Clips the source app marks as sensitive (passwords) are never stored.
  */
 class ClipboardHistory(private val context: Context) {
-    private val file = File(context.filesDir, "clipboard.json")
+    private val file by lazy { File(context.filesDir, "clipboard.json") }
     private val clips = ArrayList<Clip>()
     private val manager = context.getSystemService(ClipboardManager::class.java)
     var enabled = true
@@ -24,7 +25,13 @@ class ClipboardHistory(private val context: Context) {
 
     private val listener = ClipboardManager.OnPrimaryClipChangedListener { capture() }
 
-    init { load() }
+    private var loaded = false
+
+    // Clips are private: they stay in credential-protected storage, which is only readable after
+    // the first unlock. Before that the history is simply off (see onUnlocked).
+    init { if (context.isUserUnlocked()) load() }
+
+    fun onUnlocked() { if (!loaded) load() }
 
     fun start() = manager?.addPrimaryClipChangedListener(listener)
 
@@ -36,7 +43,7 @@ class ClipboardHistory(private val context: Context) {
     }
 
     private fun capture() {
-        if (!enabled) return
+        if (!enabled || !loaded) return
         val clip = try { manager?.primaryClip } catch (_: SecurityException) { null } ?: return
         val desc = clip.description
         if (Build.VERSION.SDK_INT >= 33 && desc?.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true) return
@@ -81,6 +88,7 @@ class ClipboardHistory(private val context: Context) {
     }
 
     private fun load() {
+        loaded = true
         if (!file.exists()) return
         try {
             val arr = JSONArray(file.readText())
@@ -94,6 +102,7 @@ class ClipboardHistory(private val context: Context) {
     }
 
     private fun save() {
+        if (!loaded) return
         val arr = JSONArray()
         clips.forEach { arr.put(JSONObject().put("text", it.text).put("time", it.time).put("pinned", it.pinned)) }
         file.writeText(arr.toString())

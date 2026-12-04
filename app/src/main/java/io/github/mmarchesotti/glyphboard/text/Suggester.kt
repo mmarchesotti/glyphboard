@@ -3,6 +3,7 @@ package io.github.mmarchesotti.glyphboard.text
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import io.github.mmarchesotti.glyphboard.isUserUnlocked
 import java.io.File
 import java.text.Normalizer
 import java.util.concurrent.Executors
@@ -58,13 +59,18 @@ class Dictionary(val lang: String, val words: Array<String>, val keys: Array<Str
  */
 class Suggester(private val context: Context) {
     @Volatile private var dictionaries: List<Dictionary> = emptyList()
-    private val userFile = File(context.filesDir, "user_words.tsv")
+    private val userFile by lazy { File(context.filesDir, "user_words.tsv") }
     private val userWords = HashMap<String, Int>()
     private val blocked = HashSet<String>()
     private val io = Executors.newSingleThreadExecutor()
     private var loadedLangs: Set<String> = emptySet()
 
-    init { loadUserWords() }
+    private var userWordsLoaded = false
+
+    // Learned words are private: credential-protected storage, available after the first unlock.
+    init { if (context.isUserUnlocked()) loadUserWords() }
+
+    fun onUnlocked() { if (!userWordsLoaded) loadUserWords() }
 
     fun setLanguages(langs: Set<String>) {
         if (langs == loadedLangs) return
@@ -118,6 +124,7 @@ class Suggester(private val context: Context) {
     fun isKnown(word: String): Boolean = dictionaries.any { it.contains(word) } || (userWords[word.lowercase()] ?: 0) >= 2
 
     fun learn(word: String) {
+        if (!userWordsLoaded) return
         if (word.length < 2 || word.any { it.isDigit() }) return
         val k = word.lowercase()
         blocked.remove(normalizeWord(k))
@@ -127,6 +134,7 @@ class Suggester(private val context: Context) {
 
     /** Stop suggesting [word] (long-press on a suggestion). */
     fun forget(word: String) {
+        if (!userWordsLoaded) return
         userWords.remove(word.lowercase())
         blocked += normalizeWord(word)
         saveUserWordsLater()
@@ -157,6 +165,7 @@ class Suggester(private val context: Context) {
     }
 
     private fun loadUserWords() {
+        userWordsLoaded = true
         if (!userFile.exists()) return
         userFile.forEachLine { line ->
             val parts = line.split('\t')
@@ -187,6 +196,7 @@ class Suggester(private val context: Context) {
 
     /** Re-reads learned words after the settings screen cleared or restored them. */
     fun reloadUserWords() {
+        if (!context.isUserUnlocked()) return
         userWords.clear()
         blocked.clear()
         loadUserWords()

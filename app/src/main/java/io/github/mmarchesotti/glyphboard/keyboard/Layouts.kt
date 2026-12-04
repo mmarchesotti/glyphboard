@@ -11,36 +11,40 @@ object Layouts {
 
     private fun spec(hint: String, vararg rows: String) = LetterSpec(hint, popup(*rows))
 
+    /**
+     * Long-press panels. The letters photographed in the reference (a e i o u s c v b n) have their
+     * exact panels; every other letter offers only its hint symbol and its uppercase form.
+     */
     private val letters: Map<Char, LetterSpec> = mapOf(
         // Top row: hint = digit
         'q' to spec("1", "1 Q"),
-        'w' to spec("2", "ŵ 2 W"),
+        'w' to spec("2", "2 W"),
         'e' to spec("3", "ě ē é è", "ê 3 E ë"),
-        'r' to spec("4", "ř ŕ 4 R"),
-        't' to spec("5", "ţ ť þ 5 T"),
-        'y' to spec("6", "ÿ ý 6 Y"),
+        'r' to spec("4", "4 R"),
+        't' to spec("5", "5 T"),
+        'y' to spec("6", "6 Y"),
         'u' to spec("7", "ǔ ū ú ù", "û 7 U ü"),
         'i' to spec("8", "ǐ ī í ì", "î 8 I ï"),
         'o' to spec("9", "$EMPTY_CELL œ õ ø", "ò ǒ ō ó", "ö ô 9 O"),
         'p' to spec("0", "0 P"),
         // Middle row
         'a' to spec("@", "ã å æ", "ā á ǎ à", "@ A â ä"),
-        's' to spec("*", "ś š ş", "ß * S"),
-        'd' to spec("+", "ð ď đ + D"),
-        'f' to spec("-", "ƒ - F"),
-        'g' to spec("=", "ğ ĝ ǧ = G"),
-        'h' to spec("/", "ĥ / H"),
-        'j' to spec("#", "ĵ # J"),
-        'k' to spec("(", "ǩ ( K"),
-        'l' to spec(")", "ł ľ ĺ ) L"),
+        's' to spec("*", "ß * S"),
+        'd' to spec("+", "+ D"),
+        'f' to spec("-", "- F"),
+        'g' to spec("=", "= G"),
+        'h' to spec("/", "/ H"),
+        'j' to spec("#", "# J"),
+        'k' to spec("(", "( K"),
+        'l' to spec(")", ") L"),
         // Bottom row
-        'z' to spec("'", "ž ź ż ' Z"),
-        'x' to spec(":", "× : X"),
-        'c' to spec("\"", "ć č", "ç \" C"),
+        'z' to spec("'", "' Z"),
+        'x' to spec(":", ": X"),
+        'c' to spec("\"", "ç \" C"),
         'v' to spec("?", "ǚ ǖ ǘ ǜ", "¿ ? V ü"),
         'b' to spec("!", "¡ ! B"),
-        'n' to spec("~", "ń ň", "ñ ~ N"),
-        'm' to spec("…", "µ … M"),
+        'n' to spec("~", "ñ ~ N"),
+        'm' to spec("…", "… M"),
     )
 
     private fun letter(c: Char): Key {
@@ -56,8 +60,6 @@ object Layouts {
 
     private fun spacer(width: Float) = Key(KeyType.SPACER, width = width)
 
-    private val periodPopup = popup("; : ' \" - /", "… ! ? ,")
-
     fun letters(numberRow: Boolean): KeyboardLayout {
         val rows = mutableListOf<List<Key>>()
         if (numberRow) rows += "1234567890".map { symbolKey(it.toString()) }
@@ -70,7 +72,7 @@ object Layouts {
             Key(KeyType.SYMBOLS, label = "?123", width = 1.5f),
             Key(KeyType.EMOJI_COMMA, label = ",", output = ","),
             Key(KeyType.SPACE, width = 5f),
-            Key(KeyType.CHAR, label = ".", popupRows = periodPopup, popupDefault = ","),
+            Key(KeyType.CHAR, label = "."),
             Key(KeyType.ENTER, width = 1.5f),
         )
         return KeyboardLayout(rows)
@@ -116,60 +118,23 @@ object Layouts {
 
     /** A key that types a symbol, with extra variants on long-press where they exist. */
     fun symbolKey(s: String): Key {
-        val variants = SymbolPopups.forSymbol(s)
+        val panel = SymbolPopups.forSymbol(s)
         return Key(
             type = KeyType.CHAR,
             label = s,
-            popupRows = if (variants.isEmpty()) emptyList() else listOf(listOf(s) + variants),
-            popupDefault = if (variants.isEmpty()) null else s,
+            popupRows = if (panel == null) emptyList() else listOf(panel.first),
+            popupDefault = panel?.second,
         )
     }
 }
 
+/** Symbol keys with a long-press panel (only the brackets, as on the reference keyboard). */
 object SymbolPopups {
-    private val map: Map<String, List<String>> = mapOf(
-        "1" to "¹ ₁ ½ ⅓ ¼ ①",
-        "2" to "² ₂ ⅔ ②",
-        "3" to "³ ₃ ¾ ③",
-        "4" to "⁴ ₄ ④",
-        "5" to "⁵ ₅ ⑤",
-        "6" to "⁶ ₆ ⑥",
-        "7" to "⁷ ₇ ⑦",
-        "8" to "⁸ ₈ ⑧ ∞",
-        "9" to "⁹ ₉ ⑨",
-        "0" to "⁰ ₀ ° ∅ ⓪",
-        "(" to "[ { < ⟨ （",
-        ")" to "] } > ⟩ ）",
-        "[" to "【 〔 ［",
-        "]" to "】 〕 ］",
-        "{" to "｛ ⦃",
-        "}" to "｝ ⦄",
-        "<" to "≤ « ‹ ⟨",
-        ">" to "≥ » › ⟩",
-        "-" to "– — _ − ·",
-        "_" to "‾ ‗",
-        "+" to "± ∓ ⁺",
-        "=" to "≠ ≈ ≡ ≅",
-        "*" to "× † ‡ ★ •",
-        "/" to "÷ \\ ⁄",
-        "%" to "‰ ‱ ℅",
-        "$" to "€ £ ¥ ¢ ₹ ₩ ₽ ₿ ₺",
-        "&" to "§ ¶",
-        "#" to "№ ♯",
-        "@" to "© ®",
-        "!" to "¡ ‼ ‽",
-        "?" to "¿ ⁇ ‽",
-        "'" to "‘ ’ ‚ ‹ › ′",
-        "\"" to "“ ” „ « » ″",
-        "." to "… · •",
-        "," to "、 ‚ ;",
-        "~" to "≈ ∼ ˜",
-        "^" to "ˆ ↑ ∧",
-        "`" to "´ ˋ",
-        "|" to "¦ ‖",
-        ":" to "∶ ÷",
-        ";" to "⁏",
-    ).mapValues { cells(it.value) }
+    private val map: Map<String, Pair<List<String>, String>> = mapOf(
+        "(" to (cells("[ < {") to "<"),
+        ")" to (cells("] > }") to ">"),
+    )
 
-    fun forSymbol(s: String): List<String> = map[s].orEmpty()
+    /** Panel cells (left to right) and the pre-selected cell, or null when the key has no panel. */
+    fun forSymbol(s: String): Pair<List<String>, String>? = map[s]
 }

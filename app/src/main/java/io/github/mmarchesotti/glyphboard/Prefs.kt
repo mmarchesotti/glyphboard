@@ -2,11 +2,28 @@ package io.github.mmarchesotti.glyphboard
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.preference.PreferenceManager
+import android.os.UserManager
 
-/** Typed access to the settings screen values. Keys match res/xml/preferences.xml. */
+/** True once the user has unlocked the phone since boot (credential-protected files are readable). */
+fun Context.isUserUnlocked(): Boolean = getSystemService(UserManager::class.java)?.isUserUnlocked ?: true
+
+/**
+ * Typed access to the settings screen values. Keys match res/xml/preferences.xml.
+ *
+ * Settings live in device-protected storage so the keyboard works before the first unlock after a
+ * reboot (direct boot). Settings saved by older versions in normal storage are moved over once.
+ */
 class Prefs(context: Context) {
-    val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+    val sp: SharedPreferences = open(context)
+
+    companion object {
+        fun open(context: Context): SharedPreferences {
+            val dp = context.createDeviceProtectedStorageContext()
+            val name = context.packageName + "_preferences" // AndroidX default name
+            if (context.isUserUnlocked()) dp.moveSharedPreferencesFrom(context, name)
+            return dp.getSharedPreferences(name, Context.MODE_PRIVATE)
+        }
+    }
 
     val theme: String get() = sp.getString("theme", "dark") ?: "dark"
     val keyHeightPercent: Int get() = sp.getInt("key_height", 100)
@@ -14,7 +31,7 @@ class Prefs(context: Context) {
     val showHints: Boolean get() = sp.getBoolean("show_hints", true)
     val keyPreview: Boolean get() = sp.getBoolean("key_preview", true)
     val swipeUpForHint: Boolean get() = sp.getBoolean("swipe_up_hint", true)
-    val longPressDelay: Long get() = sp.getInt("long_press_delay", 300).toLong()
+    val longPressDelay: Long get() = sp.getInt("long_press_delay", 300).coerceAtLeast(120).toLong()
     val vibrate: Boolean get() = sp.getBoolean("vibrate", true)
     val vibrationMs: Int get() = sp.getInt("vibration_ms", 15)
     val sound: Boolean get() = sp.getBoolean("sound", false)

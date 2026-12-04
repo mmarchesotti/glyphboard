@@ -4397,7 +4397,6 @@ sobreviveu	78
 esperanças	78
 criada	78
 divertida	78
-nº	78
 evan	78
 quebrada	78
 empréstimo	78
@@ -6540,7 +6539,6 @@ erin	66
 torne	66
 valem	66
 transferido	66
-näo	66
 calada	66
 compro	66
 moleque	66
@@ -6947,7 +6945,6 @@ rudy	64
 denny	64
 lsso	64
 lake	64
-srª	64
 adicionar	64
 marina	64
 gostasse	64
@@ -7446,7 +7443,6 @@ gravado	62
 emboscada	62
 públicas	62
 acostumada	62
-vocãª	62
 companhias	62
 joyce	62
 cowboy	62
@@ -9933,7 +9929,6 @@ rumor	52
 proponho	52
 morton	52
 levantando	52
-señor	52
 vistas	52
 retomar	52
 song	52
@@ -10767,7 +10762,6 @@ fechamos	50
 tailândia	50
 importasse	50
 ocasionalmente	50
-srtª	50
 fiéis	50
 nápoles	50
 moinho	50
@@ -12864,7 +12858,6 @@ enfie	44
 parecidas	44
 sabores	44
 precisarmos	44
-năo	44
 rhonda	44
 diversões	44
 candidata	44
@@ -15409,7 +15402,6 @@ caixinha	38
 construtor	38
 desmaiado	38
 bancando	38
-drª	38
 alegrar	38
 ofendeu	38
 admirando	38
@@ -18789,7 +18781,6 @@ construa	31
 latir	31
 marcaram	31
 davina	31
-ivekiø	31
 poloneses	31
 arlene	31
 sage	31
@@ -24071,7 +24062,6 @@ soltura	21
 seguidor	21
 canecas	21
 ritos	21
-hélène	21
 xbox	21
 interino	21
 semanais	21
@@ -24530,7 +24520,6 @@ malte	20
 lancheira	20
 hutton	20
 angélica	20
-vocę	20
 amaldiçoou	20
 inconcebível	20
 vomite	20
@@ -24915,7 +24904,6 @@ dominam	20
 faltas	20
 their	20
 longitude	20
-fräulein	20
 surgimento	20
 keegan	20
 fresno	20
@@ -26446,7 +26434,6 @@ portfólio	17
 desencadeou	17
 registre	17
 romantismo	17
-señorita	17
 guardaria	17
 pardo	17
 dalai	17
@@ -27683,7 +27670,6 @@ fotografando	16
 misa	16
 beneficiário	16
 rollo	16
-peña	16
 mudas	16
 zoya	16
 musculares	16
@@ -29686,7 +29672,6 @@ devolveria	13
 nasser	13
 ensinaria	13
 abraçamos	13
-køhl	13
 berrar	13
 contemple	13
 trocava	13
@@ -30212,7 +30197,6 @@ pratap	12
 autorizei	12
 petty	12
 acobertando	12
-piñata	12
 tinder	12
 tralha	12
 consertada	12
@@ -30399,7 +30383,6 @@ porthos	12
 recolham	12
 xeretando	12
 dimensional	12
-öµ	12
 rumba	12
 difamar	12
 apoiarei	12
@@ -30444,7 +30427,6 @@ act	12
 mostravam	12
 masoquista	12
 cydney	12
-yßë	12
 bobinas	12
 manja	12
 rodgers	12
@@ -31441,7 +31423,6 @@ codis	11
 katana	11
 pierson	11
 celebram	11
-señora	11
 invicto	11
 variados	11
 bugsy	11
@@ -31910,7 +31891,6 @@ carmem	10
 escalado	10
 crab	10
 crescent	10
-thérèse	10
 polimento	10
 gregorio	10
 geeks	10
@@ -33806,7 +33786,6 @@ creighton	8
 destranque	8
 comoveu	8
 triunfal	8
-crème	8
 permanecemos	8
 vigio	8
 hakim	8
@@ -34607,7 +34586,6 @@ integrantes	7
 dolorosos	7
 maleável	7
 precisassem	7
-göring	7
 trinco	7
 iguaria	7
 beef	7
@@ -35419,7 +35397,6 @@ olimpíada	6
 tsu	6
 carney	6
 indiciar	6
-hµgot	6
 cavaram	6
 intensiva	6
 nogueira	6
@@ -36682,7 +36659,6 @@ granulado	4
 decoradora	4
 collette	4
 montava	4
-adèle	4
 autônoma	4
 inadvertidamente	4
 hellman	4
@@ -37319,7 +37295,6 @@ cdf	3
 acampados	3
 nazca	3
 privilegiadas	3
-säo	3
 mullet	3
 ouví	3
 abraçados	3
@@ -39961,7 +39936,6 @@ buff	1
 pesou	1
 maquinas	1
 mexemos	1
-maître	1
 trotsky	1
 sutilezas	1
 barnabas	1
@@ -39998,3 +39972,29 @@ ondulação	1
 comandará	1
 refresca	1
 hargrove	1
+comemoram	1
+indigentes	1
+folhagem	1
+pauzinho	1
+stamper	1
+fluorescentes	1
+expressamente	1
+converteram	1
+prenderá	1
+plum	1
+verdun	1
+desenrola	1
+tessanne	1
+metálicos	1
+levantados	1
+fundaram	1
+plumagem	1
+castigou	1
+coyne	1
+frustrar	1
+cordeirinho	1
+bikini	1
+surfa	1
+moonlight	1
+lençois	1
+pulsante	1

@@ -8,3 +8,4 @@ captures/
 # Private reference screenshots (personal phone captures) are kept out of the public repo.
 reference/
 *.zip
+keystore.properties

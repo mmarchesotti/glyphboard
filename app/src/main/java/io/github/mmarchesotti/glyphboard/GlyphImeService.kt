@@ -77,6 +77,16 @@ class GlyphImeService : InputMethodService(),
     private var learningAllowed = true
     private var deleteSwipeAnchor = -1
 
+    private var unlockReceiverRegistered = false
+    private val unlockReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            clipboard.onUnlocked()
+            suggester.onUnlocked()
+            // Settings saved by an older version in normal storage can be migrated now.
+            Prefs.open(this@GlyphImeService)
+        }
+    }
+
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> viewDirty = true }
 
     // ------------------------------------------------------------ lifecycle
@@ -92,11 +102,20 @@ class GlyphImeService : InputMethodService(),
         suggester = Suggester(this)
         suggester.setLanguages(prefs.languages)
         prefs.sp.registerOnSharedPreferenceChangeListener(prefListener)
+        // Started before the first unlock (direct boot): load private data once the user unlocks.
+        if (!isUserUnlocked()) {
+            androidx.core.content.ContextCompat.registerReceiver(
+                this, unlockReceiver, android.content.IntentFilter(Intent.ACTION_USER_UNLOCKED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            unlockReceiverRegistered = true
+        }
         // Warm the emoji table off the main thread so the first open is instant.
         Thread { EmojiData.load(this) }.start()
     }
 
     override fun onDestroy() {
+        if (unlockReceiverRegistered) unregisterReceiver(unlockReceiver)
         clipboard.stop()
         prefs.sp.unregisterOnSharedPreferenceChangeListener(prefListener)
         super.onDestroy()

@@ -25,6 +25,9 @@ class SettingsActivity : AppCompatActivity() {
         private var undoClear: Runnable? = null
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            // Same storage as the keyboard service (readable before unlock); migrates old settings.
+            Prefs.open(requireContext())
+            preferenceManager.setStorageDeviceProtected()
             setPreferencesFromResource(R.xml.preferences, rootKey)
             findPreference<Preference>("setup_enable")?.setOnPreferenceClickListener {
                 startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))

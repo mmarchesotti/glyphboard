@@ -9,11 +9,12 @@ Greek and accented letters.
 
 - **QWERTY with symbol hints**: `q`–`p` carry `1`–`0`; `a s d f g h j k l` carry `@ * + - = / # ( )`;
   `z x c v b n m` carry `' : " ? ! ~ …`.
-- **Long-press panels**: the hint symbol is pre-selected, with the other case and accents
-  (`ã å æ ā á ǎ à â ä`, `ç`, `ñ`, `ß`, `œ ø`, `¿ ¡`, …). Slide to choose, release to type.
+- **Long-press panels**, as on the reference keyboard: the hint symbol is pre-selected next to the
+  uppercase letter; `a e i o u s c v b n` also offer accents (`ã å æ ā á ǎ à â ä`, `ç`, `ñ`, `ß`, `œ ø`,
+  `¿ ¡`, …). Slide to choose, release to type. Long-press delay goes down to 120 ms.
 - **Swipe up** on a letter to type its hint at once.
 - **Symbol panel** (`?123`): category tabs (recent, `1?#`, `( )`, arrows, maths, ①, shapes, currency, Greek,
-  accented letters). Swipe sideways to change page; symbols have their own long-press variants.
+  accented letters). Swipe sideways to change page; `(` and `)` hold `[ < {` and `] > }`.
 - **Number pad** (`12 34` key, or long-press `?123`); number fields open it automatically.
 - **Emoji**: every emoji the phone can draw, by category, with skin tones on long-press and a recent tab.
   Long-press or swipe up on the `☺,` key.
@@ -29,6 +30,18 @@ Greek and accented letters.
 ## Build
 
 Requires JDK 17+ and the Android SDK (platform 37, build-tools 37).
+
+Updates only install over an existing copy (keeping its settings) when they are signed with the same key.
+Release builds use the key named in `keystore.properties` (not in git):
+
+```properties
+storeFile=/path/to/glyphboard.keystore
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Without that file, release builds fall back to the local debug key.
 
 ```sh
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties

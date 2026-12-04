@@ -12,18 +12,21 @@ import re
 import sys
 
 SINGLE_OK = {"en": {"a", "i"}, "pt": {"a", "e", "o", "é", "à"}}
-WORD = re.compile(r"^[^\W\d_]+(?:'[^\W\d_]+)*$")
+# Only the language's real alphabet: subtitle data contains mis-encoded junk ("ûóãóúéìòµóãí").
+LETTERS = {"en": "a-zA-Z", "pt": "a-zA-ZáàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ"}
 LIMIT = 40000
 
 
 def main(lang: str, src: str, dst: str) -> None:
+    letters = LETTERS[lang]
+    word_re = re.compile(rf"^[{letters}]+(?:'[{letters}]+)*$")
     rows = []
     for line in open(src, encoding="utf-8"):
         parts = line.split()
         if len(parts) != 2:
             continue
         word, count = parts[0], int(parts[1])
-        if not WORD.match(word):
+        if not word_re.match(word):
             continue
         if len(word) == 1 and word not in SINGLE_OK.get(lang, set()):
             continue

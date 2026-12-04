@@ -73,9 +73,9 @@
             app:key="long_press_delay"
             app:title="Long-press delay (ms)"
             app:defaultValue="300"
-            app:min="150"
+            app:min="120"
             android:max="700"
-            app:seekBarIncrement="50"
+            app:seekBarIncrement="10"
             app:showSeekBarValue="true"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
