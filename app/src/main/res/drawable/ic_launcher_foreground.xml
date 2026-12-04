@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- keyboard body -->
+    <path android:fillColor="#37474F" android:pathData="M28,38h52a4,4 0,0 1,4 4v26a4,4 0,0 1,-4 4h-52a4,4 0,0 1,-4 -4v-26a4,4 0,0 1,4 -4z"/>
+    <!-- keys -->
+    <path android:fillColor="#CFD8DC" android:pathData="M31,44h6v6h-6zM40,44h6v6h-6zM49,44h6v6h-6zM58,44h6v6h-6zM67,44h6v6h-6zM35,53h6v6h-6zM44,53h6v6h-6zM53,53h6v6h-6zM62,53h6v6h-6zM38,62h26v4h-26z"/>
+    <!-- teal enter dot -->
+    <path android:fillColor="#80CBC4" android:pathData="M76,64m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0"/>
+</vector>

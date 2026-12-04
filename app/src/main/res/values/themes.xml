@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Glyphboard" parent="Theme.AppCompat.DayNight">
+        <item name="colorPrimary">#263238</item>
+        <item name="colorPrimaryDark">#1E272C</item>
+        <item name="colorAccent">#26A69A</item>
+    </style>
+</resources>

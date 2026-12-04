@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:key="setup" app:title="Setup" app:iconSpaceReserved="false">
+        <Preference app:key="setup_enable" app:title="1. Turn on Glyphboard" app:iconSpaceReserved="false" />
+        <Preference app:key="setup_select" app:title="2. Switch to Glyphboard" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Look" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="theme"
+            app:title="Theme"
+            app:defaultValue="dark"
+            app:entries="@array/theme_names"
+            app:entryValues="@array/theme_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="key_height"
+            app:title="Key height (%)"
+            app:defaultValue="100"
+            app:min="75"
+            android:max="140"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="number_row"
+            app:title="Number row"
+            app:summary="Always show 1–0 above the letters"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="show_hints"
+            app:title="Symbol hints on keys"
+            app:summary="The small character under each letter (long-press or swipe up to type it)"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="key_preview"
+            app:title="Pop-up on key press"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="space_label"
+            app:title="Space bar label"
+            app:defaultValue="English"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Typing" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="auto_capitalize"
+            app:title="Auto-capitalisation"
+            app:summary="Capitalise the first letter of each sentence"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="double_space_period"
+            app:title="Double-space full stop"
+            app:summary="Tapping space twice types “. ”"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="swipe_up_hint"
+            app:title="Swipe up for symbol"
+            app:summary="Swipe up on a letter to type its hint symbol without waiting"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="long_press_delay"
+            app:title="Long-press delay (ms)"
+            app:defaultValue="300"
+            app:min="150"
+            android:max="700"
+            app:seekBarIncrement="50"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Suggestions" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="suggestions"
+            app:title="Word suggestions"
+            app:summary="Show word completions above the keys"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <MultiSelectListPreference
+            app:key="languages"
+            app:title="Suggestion languages"
+            app:defaultValue="@array/language_values"
+            app:entries="@array/language_names"
+            app:entryValues="@array/language_values"
+            app:dependency="suggestions"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="learn_words"
+            app:title="Learn my words"
+            app:summary="Remember words you type, on this phone only"
+            app:defaultValue="true"
+            app:dependency="suggestions"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="clear_learned"
+            app:title="Clear learned words"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Sound and vibration" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="vibrate"
+            app:title="Vibrate on key press"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="vibration_ms"
+            app:title="Vibration length (ms)"
+            app:defaultValue="15"
+            app:min="5"
+            android:max="60"
+            app:showSeekBarValue="true"
+            app:dependency="vibrate"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="sound"
+            app:title="Sound on key press"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="sound_volume"
+            app:title="Sound volume (%)"
+            app:defaultValue="30"
+            app:min="5"
+            android:max="100"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:dependency="sound"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Clipboard" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="clipboard_history"
+            app:title="Clipboard history"
+            app:summary="Keep text you copy for an hour (pinned clips stay). Passwords are never kept."
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="About" app:iconSpaceReserved="false">
+        <Preference app:key="version" app:title="Version" app:iconSpaceReserved="false" />
+        <Preference
+            app:key="credits"
+            app:title="Data sources"
+            app:summary="Word lists: FrequencyWords by Hermit Dave (CC BY-SA 4.0), from OpenSubtitles. Emoji list: Unicode emoji-test.txt."
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
