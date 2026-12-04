@@ -139,7 +139,6 @@ class GlyphImeService : InputMethodService(),
         keyboard.showPreview = prefs.keyPreview
         keyboard.swipeUpForHint = prefs.swipeUpForHint
         keyboard.longPressDelayMs = prefs.longPressDelay
-        keyboard.spaceLabel = prefs.spaceLabel
         lettersLayout = Layouts.letters(prefs.numberRow)
         clipboard.enabled = prefs.clipboardHistory
         suggester.setLanguages(prefs.languages)
@@ -233,6 +232,8 @@ class GlyphImeService : InputMethodService(),
         val r = root ?: return
         if (mode != m) keyboard.cancelAllPointers()
         mode = m
+        // The language label belongs to the letter layout only (the reference shows a blank bar elsewhere).
+        keyboard.spaceLabel = if (m == Mode.LETTERS) prefs.spaceLabel else ""
         when (m) {
             Mode.LETTERS -> {
                 keyboard.pageCount = 0
@@ -276,6 +277,7 @@ class GlyphImeService : InputMethodService(),
                 r.setBar(topBar)
             }
         }
+        updateSuggestions()
     }
 
     // ------------------------------------------------------------ symbols

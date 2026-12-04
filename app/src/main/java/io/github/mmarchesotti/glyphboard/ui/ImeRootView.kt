@@ -35,7 +35,12 @@ class ImeRootView(context: Context) : FrameLayout(context) {
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(overlay, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         setOnApplyWindowInsetsListener { _, insets ->
-            val bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+            // The IME draws its own navigation bar (back + switcher buttons); it is reported as a
+            // tappable element, which can be taller than the gesture-only navigation bar inset.
+            val bottom = maxOf(
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
+                insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
+            )
             setHeight(navSpace, bottom)
             insets
         }
