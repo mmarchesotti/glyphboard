@@ -113,7 +113,9 @@ class ClipboardPanel(
             ellipsize = android.text.TextUtils.TruncateAt.END
         })
         texts.addView(TextView(context).apply {
-            val age = DateUtils.getRelativeTimeSpanString(clip.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+            val now = System.currentTimeMillis()
+            val age = if (now - clip.time < DateUtils.MINUTE_IN_MILLIS) "Just now"
+            else DateUtils.getRelativeTimeSpanString(clip.time, now, DateUtils.MINUTE_IN_MILLIS)
             text = if (clip.pinned) "Pinned · $age" else age
             setTextColor(ui.theme.hintText)
             textSize = 12f

@@ -118,22 +118,38 @@ class GlyphImeService : InputMethodService(),
         clipboardPanel = null
         editPanel = null
         root = r
+        applyNavBarAppearance()
         applyPrefsToViews()
         viewDirty = false
         return r
+    }
+
+    /** Dark navigation buttons on light themes, light buttons on dark ones. */
+    private fun applyNavBarAppearance() {
+        val controller = window?.window?.insetsController ?: return
+        val light = android.graphics.Color.luminance(theme.background) > 0.5f
+        val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        controller.setSystemBarsAppearance(if (light) flag else 0, flag)
     }
 
     private fun applyPrefsToViews() {
         val r = root ?: return
         val wordsVersion = prefs.sp.getLong("user_words_version", 0)
         if (wordsVersion != userWordsVersion) { userWordsVersion = wordsVersion; suggester.reloadUserWords() }
-        val density = resources.displayMetrics.density
-        val rowH = 54f * density * prefs.keyHeightPercent / 100f
+        val metrics = resources.displayMetrics
+        val density = metrics.density
+        val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        // Shorter rows in landscape so the text field stays visible.
+        val rowH = (if (landscape) 40f else 54f) * density * prefs.keyHeightPercent / 100f
         val rows = if (prefs.numberRow) 4.8f else 4f
         val contentH = (rowH * rows).toInt()
-        val barH = (42 * density).toInt()
+        val barH = ((if (landscape) 36 else 42) * density).toInt()
         val cellH = minOf(rowH * 0.95f, 56 * density)
-        val headroom = (cellH * 3 - barH + 8 * density).toInt().coerceAtLeast(0)
+        // Room above the keys for long-press panels, but never so much that the window
+        // (headroom + bar + keys + navigation bar) is taller than the screen.
+        val wanted = (cellH * 3 - barH + 8 * density).toInt().coerceAtLeast(0)
+        val available = metrics.heightPixels - barH - contentH - (96 * density).toInt()
+        val headroom = wanted.coerceAtMost(available.coerceAtLeast(0))
         r.applySizes(headroom, barH, contentH)
         keyboard.showHints = prefs.showHints
         keyboard.showPreview = prefs.keyPreview

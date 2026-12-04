@@ -148,6 +148,7 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
     private inner class Pointer(val id: Int, var key: Key, var rect: RectF, val downX: Float, val downY: Float) {
         var mode = Mode.NORMAL
         var lastX = downX
+        var swipeOriginX = downX
         var cursorSteps = 0
         var longPressFired = false
         var repeating = false
@@ -220,7 +221,8 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
                 }
             }
             Mode.DELETE_SWIPE -> {
-                val steps = ((p.downX - x) / dp(DELETE_STEP_DP)).toInt().coerceAtLeast(0)
+                // One word as soon as the swipe starts, one more per step further left.
+                val steps = (1 + ((p.swipeOriginX - x) / dp(DELETE_STEP_DP)).toInt()).coerceAtLeast(0)
                 if (steps != p.cursorSteps) {
                     listener?.onDeleteSwipe(steps)
                     p.cursorSteps = steps
@@ -240,6 +242,9 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
                 if (type == KeyType.DELETE && dx < -dp(20f) && abs(dx) > abs(dy) && !p.repeating) {
                     handler.removeCallbacks(p.repeat)
                     p.mode = Mode.DELETE_SWIPE
+                    p.swipeOriginX = x
+                    p.cursorSteps = 1
+                    listener?.onDeleteSwipe(1)
                     return
                 }
                 if (pageCount > 0 && abs(dx) > p.rect.width() * 1.4f && abs(dx) > 2 * abs(dy) &&
@@ -490,7 +495,8 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
         labelPaint.color = theme.keyText
         labelPaint.typeface = Typeface.DEFAULT
         val base = if (isLetter) 27f else 23f
-        labelPaint.textSize = base * scaledDensity
+        // Scale with the key height so short (landscape) rows keep label and hint apart.
+        labelPaint.textSize = minOf(base * scaledDensity, r.height() * if (hint != null) 0.42f else 0.52f)
         val maxW = r.width() * 0.82f
         val w = labelPaint.measureText(label)
         if (w > maxW) labelPaint.textSize *= maxW / w
@@ -499,7 +505,7 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
         canvas.drawText(label, r.centerX(), centerY - (fm.ascent + fm.descent) / 2, labelPaint)
         if (hint != null) {
             hintPaint.color = theme.hintText
-            hintPaint.textSize = 13f * scaledDensity
+            hintPaint.textSize = minOf(13f * scaledDensity, r.height() * 0.26f)
             hintPaint.typeface = Typeface.DEFAULT_BOLD
             val hfm = hintPaint.fontMetrics
             val hy = r.top + r.height() * 0.78f
@@ -677,6 +683,6 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
         private const val REPEAT_START_MS = 400L
         private const val REPEAT_INTERVAL_MS = 50L
         private const val CURSOR_STEP_DP = 9f
-        private const val DELETE_STEP_DP = 22f
+        private const val DELETE_STEP_DP = 30f
     }
 }
