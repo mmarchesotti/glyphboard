@@ -35,15 +35,29 @@ class ImeRootView(context: Context) : FrameLayout(context) {
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(overlay, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         setOnApplyWindowInsetsListener { _, insets ->
-            // The IME draws its own navigation bar (back + switcher buttons); it is reported as a
-            // tappable element, which can be taller than the gesture-only navigation bar inset.
-            val bottom = maxOf(
-                insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
-                insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
-            )
-            setHeight(navSpace, bottom)
+            applyNavInset(insets)
             insets
         }
+    }
+
+    /**
+     * A keyboard view created after a settings change is attached to a window that already
+     * dispatched its insets, so the listener alone may never fire: read them on attach too.
+     */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        rootWindowInsets?.let(::applyNavInset)
+        requestApplyInsets()
+    }
+
+    private fun applyNavInset(insets: WindowInsets) {
+        // The IME draws its own navigation bar (back + switcher buttons); it is reported as a
+        // tappable element, which can be taller than the gesture-only navigation bar inset.
+        val bottom = maxOf(
+            insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
+            insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
+        )
+        setHeight(navSpace, bottom)
     }
 
     fun applySizes(headroomPx: Int, barPx: Int, contentPx: Int) {
