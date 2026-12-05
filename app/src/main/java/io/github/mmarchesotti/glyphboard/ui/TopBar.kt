@@ -143,6 +143,7 @@ class TopBar(context: Context, private val ui: Ui, private val actions: Actions)
     }
 
     fun setToolsOpen(open: Boolean) {
+        if (open == toolsOpen) return
         toolsOpen = open
         toggle.rotation = if (open) 180f else 0f
         toggle.contentDescription = if (open) "Show suggestions" else "Show tools"
@@ -162,7 +163,8 @@ class TopBar(context: Context, private val ui: Ui, private val actions: Actions)
             tv.isEnabled = w != null
         }
         slotWords = order.map { words.getOrNull(it) }
-        refreshCenter()
+        // Typing a word means the tools are no longer wanted: give the space back to suggestions.
+        if (toolsOpen && words.isNotEmpty()) setToolsOpen(false) else refreshCenter()
     }
 
     init {
@@ -173,9 +175,10 @@ class TopBar(context: Context, private val ui: Ui, private val actions: Actions)
     }
 
     private fun refreshCenter() {
-        val showSuggestions = !toolsOpen && slotWords.any { it != null }
-        suggestionRow.visibility = if (showSuggestions) VISIBLE else GONE
-        toolsRow.visibility = if (showSuggestions) GONE else VISIBLE
+        // The tools only appear when the toggle opens them; otherwise the strip shows
+        // suggestions, or stays empty.
+        toolsRow.visibility = if (toolsOpen) VISIBLE else GONE
+        suggestionRow.visibility = if (!toolsOpen && slotWords.any { it != null }) VISIBLE else GONE
     }
 
     /** Category tabs for the symbol and emoji panels. */

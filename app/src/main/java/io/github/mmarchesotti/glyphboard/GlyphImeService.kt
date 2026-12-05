@@ -199,6 +199,7 @@ class GlyphImeService : InputMethodService(),
         readEditorFlags(info)
         keyboard.enterAction = enterActionFor(info)
         if (!restarting) {
+            topBar.setToolsOpen(false)
             manualShift = false
             shift = ShiftState.OFF
             val cls = info.inputType and InputType.TYPE_MASK_CLASS
