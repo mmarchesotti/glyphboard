@@ -23,7 +23,7 @@ Greek and accented letters.
 - **Clipboard history** (kept for an hour, pinned clips stay; passwords are never kept), with undo on delete.
 - **Editing panel**: arrows, selection mode, select all, copy, cut, paste, undo, redo, Home, End.
 - **Gestures**: slide on the space bar to move the cursor; swipe left on backspace to select words to delete;
-  long-press space to switch keyboards; double-space types `. `; double-tap or long-press shift for caps lock.
+  long-press space to show or hide the top bar (tools and suggestions; hidden by default); double-space types `. `; double-tap or long-press shift for caps lock.
 - Auto-capitalisation, the Enter key adapts to the field (search, send, next, done), themes
   (blue grey, black, light, follow system), key height, number row, vibration and sound.
 

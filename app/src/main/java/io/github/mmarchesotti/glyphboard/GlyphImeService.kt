@@ -10,7 +10,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
-import android.view.inputmethod.InputMethodManager
 import io.github.mmarchesotti.glyphboard.clipboard.ClipboardHistory
 import io.github.mmarchesotti.glyphboard.emoji.EmojiData
 import io.github.mmarchesotti.glyphboard.keyboard.Key
@@ -76,6 +75,12 @@ class GlyphImeService : InputMethodService(),
     private var suggestionsAllowed = true
     private var learningAllowed = true
     private var deleteSwipeAnchor = -1
+
+    // Top bar: hidden in the letter and number layouts until the space bar is held.
+    private var barShown = false
+    private var headroomPx = 0
+    private var barPx = 0
+    private var contentPx = 0
 
     private var unlockReceiverRegistered = false
     private val unlockReceiver = object : android.content.BroadcastReceiver() {
@@ -169,7 +174,10 @@ class GlyphImeService : InputMethodService(),
         val wanted = (cellH * 3 - barH + 8 * density).toInt().coerceAtLeast(0)
         val available = metrics.heightPixels - barH - contentH - (96 * density).toInt()
         val headroom = wanted.coerceAtMost(available.coerceAtLeast(0))
-        r.applySizes(headroom, barH, contentH)
+        headroomPx = headroom
+        barPx = barH
+        contentPx = contentH
+        applyBarSizes()
         keyboard.showHints = prefs.showHints
         keyboard.showPreview = prefs.keyPreview
         keyboard.swipeUpForHint = prefs.swipeUpForHint
@@ -268,6 +276,7 @@ class GlyphImeService : InputMethodService(),
         val r = root ?: return
         if (mode != m) keyboard.cancelAllPointers()
         mode = m
+        applyBarSizes()
         // The language label belongs to the letter layout only (the reference shows a blank bar elsewhere).
         keyboard.spaceLabel = if (m == Mode.LETTERS) prefs.spaceLabel else ""
         when (m) {
@@ -434,7 +443,7 @@ class GlyphImeService : InputMethodService(),
     }
 
     override fun onLongPress(key: Key): Boolean = when (key.type) {
-        KeyType.SPACE -> { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker(); true }
+        KeyType.SPACE -> { toggleBar(); true }
         KeyType.EMOJI_COMMA -> { setMode(Mode.EMOJI); true }
         KeyType.SHIFT -> { shift = ShiftState.LOCKED; keyboard.shiftState = shift; true }
         KeyType.SYMBOLS -> { modeBeforeNumpad = Mode.LETTERS; setMode(Mode.NUMPAD); true }
@@ -623,7 +632,7 @@ class GlyphImeService : InputMethodService(),
     private fun updateSuggestions() {
         if (!::topBar.isInitialized) return
         val ic = currentInputConnection
-        if (!prefs.suggestions || !suggestionsAllowed || ic == null || (mode != Mode.LETTERS)) {
+        if (!barShown || !prefs.suggestions || !suggestionsAllowed || ic == null || (mode != Mode.LETTERS)) {
             topBar.setSuggestions(emptyList()); return
         }
         val word = currentWord(ic)
@@ -658,6 +667,27 @@ class GlyphImeService : InputMethodService(),
     }
 
     // ------------------------------------------------------------ top bar actions
+
+    /** The symbol, emoji, clipboard and edit panels need the bar (tabs, way back); the keys don't. */
+    private fun barHidden() = !barShown && (mode == Mode.LETTERS || mode == Mode.NUMPAD)
+
+    /**
+     * A hidden bar's height goes to the headroom, so the window keeps its size and the app
+     * underneath doesn't jump; only the visible (touchable) part of the keyboard shrinks.
+     */
+    private fun applyBarSizes() {
+        val r = root ?: return
+        val hidden = barHidden()
+        r.applySizes(headroomPx + if (hidden) barPx else 0, if (hidden) 0 else barPx, contentPx)
+    }
+
+    private fun toggleBar() {
+        barShown = !barShown
+        // Opened on purpose: show the tools right away (typing a word swaps them for suggestions).
+        topBar.setToolsOpen(barShown)
+        applyBarSizes()
+        updateSuggestions()
+    }
 
     override fun onToolsToggled(open: Boolean) = Unit
 
