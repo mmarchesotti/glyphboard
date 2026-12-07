@@ -51,6 +51,8 @@ class GlyphImeService : InputMethodService(),
 
     private var mode = Mode.LETTERS
     private var modeBeforeNumpad = Mode.LETTERS
+    /** The number pad opened by itself for a number, phone or date field. */
+    private var numberField = false
     private var lettersLayout: KeyboardLayout? = null
     private var viewDirty = false
     private var userWordsVersion = 0L
@@ -213,6 +215,7 @@ class GlyphImeService : InputMethodService(),
             val cls = info.inputType and InputType.TYPE_MASK_CLASS
             val numeric = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME
             modeBeforeNumpad = Mode.LETTERS
+            numberField = numeric
             setMode(if (numeric) Mode.NUMPAD else Mode.LETTERS)
         } else {
             setMode(mode)
@@ -295,7 +298,7 @@ class GlyphImeService : InputMethodService(),
             }
             Mode.NUMPAD -> {
                 keyboard.pageCount = 0
-                keyboard.layout = Layouts.numpad()
+                keyboard.layout = Layouts.numpad(numberField && modeBeforeNumpad == Mode.LETTERS)
                 r.setContent(keyboard)
                 topBar.showLetters()
                 r.setBar(topBar)
@@ -437,7 +440,7 @@ class GlyphImeService : InputMethodService(),
                 setMode(Mode.SYMBOLS)
             }
             KeyType.LETTERS -> setMode(if (mode == Mode.NUMPAD) modeBeforeNumpad else Mode.LETTERS)
-            KeyType.NUMPAD -> { modeBeforeNumpad = mode; setMode(Mode.NUMPAD) }
+            KeyType.NUMPAD -> { modeBeforeNumpad = mode; numberField = false; setMode(Mode.NUMPAD) }
             KeyType.SPACER -> Unit
         }
     }
@@ -446,7 +449,7 @@ class GlyphImeService : InputMethodService(),
         KeyType.SPACE -> { toggleBar(); true }
         KeyType.EMOJI_COMMA -> { setMode(Mode.EMOJI); true }
         KeyType.SHIFT -> { shift = ShiftState.LOCKED; keyboard.shiftState = shift; true }
-        KeyType.SYMBOLS -> { modeBeforeNumpad = Mode.LETTERS; setMode(Mode.NUMPAD); true }
+        KeyType.SYMBOLS -> { modeBeforeNumpad = Mode.LETTERS; numberField = false; setMode(Mode.NUMPAD); true }
         else -> false
     }
 

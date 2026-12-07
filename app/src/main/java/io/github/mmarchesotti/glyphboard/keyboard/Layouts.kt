@@ -99,19 +99,19 @@ object Layouts {
         return KeyboardLayout(listOf(r1, r2, r3, symbolBottomRow()))
     }
 
-    fun numpad(): KeyboardLayout {
-        fun d(s: String) = symbolKey(s).copy(width = 2f)
+    /**
+     * Number pad, laid out like the reference: digits in a phone grid with - / space / delete / enter
+     * down the right. In a number field the bottom-left key is a comma; when the pad was opened from
+     * another page it is Back instead, so there is a way out.
+     */
+    fun numpad(numberField: Boolean): KeyboardLayout {
+        val first = if (numberField) symbolKey(",") else Key(KeyType.LETTERS, label = "Back")
         return KeyboardLayout(
             listOf(
-                listOf(d("%"), d("1"), d("2"), d("3"), Key(KeyType.DELETE, width = 2f, repeatable = true)),
-                listOf(d("+"), d("4"), d("5"), d("6"), d(",")),
-                listOf(d("-"), d("7"), d("8"), d("9"), Key(KeyType.SPACE, width = 2f)),
-                listOf(
-                    Key(KeyType.LETTERS, label = "Back", width = 2f),
-                    symbolKey("*"), symbolKey("/"),
-                    d("0"), d("."),
-                    Key(KeyType.ENTER, width = 2f),
-                ),
+                listOf(symbolKey("1"), symbolKey("2"), symbolKey("3"), symbolKey("-")),
+                listOf(symbolKey("4"), symbolKey("5"), symbolKey("6"), Key(KeyType.SPACE)),
+                listOf(symbolKey("7"), symbolKey("8"), symbolKey("9"), Key(KeyType.DELETE, repeatable = true)),
+                listOf(first, symbolKey("0"), symbolKey("."), Key(KeyType.ENTER)),
             ),
         )
     }
