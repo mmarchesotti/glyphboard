@@ -26,7 +26,7 @@ object Layouts {
         'u' to spec("7", "ǔ ū ú ù", "û 7 U ü"),
         'i' to spec("8", "ǐ ī í ì", "î 8 I ï"),
         'o' to spec("9", "$EMPTY_CELL œ õ ø", "ò ǒ ō ó", "ö ô 9 O"),
-        'p' to spec("0", "0 P"),
+        'p' to spec("0", "P 0"),
         // Middle row
         'a' to spec("@", "ã å æ", "ā á ǎ à", "@ A â ä"),
         's' to spec("*", "ß * S"),

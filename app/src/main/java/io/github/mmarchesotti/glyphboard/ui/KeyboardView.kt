@@ -153,8 +153,6 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
         var longPressFired = false
         var repeating = false
         var popupCells: List<PopupOverlay.Cell> = emptyList()
-        /** Added to the finger's x while a popup is open, so where the finger was maps to the default cell. */
-        var popupShiftX = 0f
         val longPress = Runnable { onLongPressTimeout(this) }
         val repeat: Runnable = object : Runnable {
             override fun run() {
@@ -382,9 +380,6 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
         // Hide empty cells from drawing by giving them blank text.
         val drawCells = cells.map { if (it.text == EMPTY_CELL) PopupOverlay.Cell("", it.rect) else it }
         p.popupCells = cells
-        // Near the screen edge the panel is shifted, so the finger may already sit over another
-        // cell (P's panel puts "P" under the finger). Select relative to the finger's movement.
-        p.popupShiftX = cells.getOrNull(selected)?.let { it.rect.centerX() - (p.lastX + off[0]) } ?: 0f
         p.mode = Mode.POPUP
         p.longPressFired = true
         hidePreview()
@@ -394,7 +389,7 @@ class KeyboardView(context: Context, private val overlay: PopupOverlay) : View(c
     private fun updatePopupSelection(p: Pointer, x: Float, y: Float) {
         val panel = overlay.panel ?: return
         val off = overlayOffset()
-        val ox = x + off[0] + p.popupShiftX
+        val ox = x + off[0]
         val oy = y + off[1]
         val b = panel.bounds
         // Below the panel (back on the key) keeps the bottom row; clamp to the panel otherwise.
